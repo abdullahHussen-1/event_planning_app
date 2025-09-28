@@ -1,0 +1,83 @@
+{
+  "language": "Language",
+  "arabic": "Arabic",
+  "english": "English",
+  "theme": "Theme",
+  "light": "Light",
+  "dark": "Dark",
+  "logout": "Logout",
+  "startOnboard": {
+    "experience": "Personalize Your Experience",
+    "choose": "Choose your preferred theme and language to get started with a comfortable, tailored experience that suits your style.",
+    "start": "Let’s Start"
+  },
+  "introductionScreen": {
+    "onboardOneTextOne": "Find Events That Inspire You",
+    "onboardOneTextTow": "Dive into a world of events crafted to fit your unique interests. Whether you're into live music, art workshops, professional networking, or simply discovering new experiences, we have something for everyone. Our curated recommendations will help you explore, connect, and make the most of every opportunity around you.",
+    "onboardTowTextOne": "Effortless Event Planning",
+    "onboardTowTextTow": "Take the hassle out of organizing events with our all-in-one planning tools. From setting up invites and managing RSVPs to scheduling reminders and coordinating details, we’ve got you covered. Plan with ease and focus on what matters – creating an unforgettable experience for you and your guests.",
+    "onboardTreeTextOne": "Connect with Friends & Share Moments",
+    "onboardTreeTextTow": "Make every event memorable by sharing the experience with others. Our platform lets you invite friends, keep everyone in the loop, and celebrate moments together. Capture and share the excitement with your network, so you can relive the highlights and cherish the memories."
+  },
+  "BottomNavigationBar": {
+    "home": "Home",
+    "map": "Map",
+    "love": "Love",
+    "profile": "Profile"
+  },
+  "home": {
+    "welcome": "Welcome Back",
+    "all": "All",
+    "sport": "Sport",
+    "birthday": "Birthday",
+    "meeting": "Meeting",
+    "gaming": "Gaming",
+    "workShop": "WorkShop",
+    "bookClub": "Book Club",
+    "exhibition": "Exhibition",
+    "holiday": "Holiday",
+    "eating": "Eating"
+  },
+  "login": {
+    "forgetPassword": "Forget Password?",
+    "login": "Login",
+    "account": "Don’t Have Account ?",
+    "create": "Create Account",
+    "or": "Or",
+    "loginGoogle": "Login With Google",
+    "email": "Email",
+    "password": "Password",
+    "errorEmail": "Please enter your Email",
+    "validEmail": "Please enter valid email",
+    "validPassword": "Enter valid password",
+    "errorPassword": "Please enter your Password",
+    "errorPassword8": "Password must be at least 8 characters and contain both letters and numbers"
+  },
+  "register": {
+    "name": "Name",
+    "errorName": "Please enter your Name",
+    "errorNameLeast3": "Name must be at least 3 characters",
+    "email": "Email",
+    "password": "Password",
+    "rePassword": "Re Password",
+    "rePasswordNotMatch": "Passwords do not match",
+    "already": "Already Have Account ?",
+    "registe": "Register"
+  },
+  "create_event": {
+    "createEvent": "Create Event",
+    "title": "Title",
+    "eventTitle": "Event Title",
+    "description": "Description",
+    "eventDescription": "Event Description",
+    "eventDate": "Event Date",
+    "chooseDate": "Choose Date",
+    "eventTime": "Event Time",
+    "chooseTime": "Choose Time",
+    "location": "Location",
+    "chooseEventLocation": "Choose Event Location",
+    "addEvent": "Add Event",
+    "errorTitle": "Please enter title",
+    "errorDescription": "Please enter description"
+  }
+}

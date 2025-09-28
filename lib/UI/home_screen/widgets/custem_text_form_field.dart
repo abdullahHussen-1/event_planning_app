@@ -1,0 +1,67 @@
+import 'package:event_planning_app/utils/app_colors.dart';
+import 'package:event_planning_app/utils/app_style.dart';
+import 'package:flutter/material.dart';
+
+typedef validator = String? Function(String?)?;
+
+class CustemTextFormField extends StatelessWidget {
+  Color borderSideColor;
+  String text;
+  TextStyle hintStyleText;
+  TextStyle? styleText;
+  Widget? prefixIcon;
+  Widget? suffixIcon;
+  validator validatorfancetion;
+  TextInputType? keyboardType;
+  bool obscureText;
+  TextEditingController? controller;
+  int maxLines;
+
+  CustemTextFormField({
+    required this.text,
+    this.borderSideColor = AppColors.grayColor,
+    this.hintStyleText = AppStyle.medium16gray,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.styleText,
+    this.validatorfancetion,
+    this.keyboardType = TextInputType.text,
+    this.obscureText = false,
+    this.controller,
+    this.maxLines = 1,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      controller: controller,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        enabledBorder: outlineInputBorderItem(colorBorder: borderSideColor),
+        focusedBorder: outlineInputBorderItem(colorBorder: borderSideColor),
+
+        errorBorder: outlineInputBorderItem(colorBorder: AppColors.redColor),
+        focusedErrorBorder: outlineInputBorderItem(
+          colorBorder: AppColors.redColor,
+        ),
+        errorStyle: AppStyle.error16red,
+        errorMaxLines: 2,
+        hintText: text,
+        hintStyle: hintStyleText,
+        prefixIcon: prefixIcon,
+        suffixIcon: suffixIcon,
+      ),
+      style: styleText,
+      validator: validatorfancetion,
+    );
+  }
+
+  OutlineInputBorder outlineInputBorderItem({required Color colorBorder}) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: colorBorder, width: 1),
+    );
+  }
+}
