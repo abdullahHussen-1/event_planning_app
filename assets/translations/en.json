@@ -78,6 +78,15 @@
     "chooseEventLocation": "Choose Event Location",
     "addEvent": "Add Event",
     "errorTitle": "Please enter title",
-    "errorDescription": "Please enter description"
+    "errorDescription": "Please enter description",
+    "errorDate": "Please Enter Date",
+    "errorTime": "Please Enter Time"
+  },
+  "event_details": {
+    "eventDetails": "Event Details"
+  },
+  "edit_event": {
+    "editEvent": "Edit Event",
+    "updateEvent": "Update Event"
   }
 }

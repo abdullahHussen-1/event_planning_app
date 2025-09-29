@@ -114,7 +114,11 @@ class AppStyle {
   static const TextStyle error16red = TextStyle(
     fontSize: 16,
     color: AppColors.redColor,
-
     height: 1.5,
+  );
+  static const TextStyle medium24primary = TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.w500,
+    color: AppColors.primaryLight,
   );
 }

@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_planning_app/UI/home_screen/add_event/add_event.dart';
+import 'package:event_planning_app/UI/home_screen/event_details/edit_event.dart';
+import 'package:event_planning_app/UI/home_screen/event_details/event_details.dart';
 import 'package:event_planning_app/UI/home_screen/home.dart';
 import 'package:event_planning_app/UI/home_screen/taps/profile/profile_tap.dart';
 import 'package:event_planning_app/UI/login/login_screen/login_screen.dart';
@@ -32,6 +34,8 @@ class MyApp extends StatelessWidget {
         AppRoute.loginRoute: (context) => LoginScreen(),
         AppRoute.registerRoute: (context) => Register(),
         AppRoute.addEventRoute: (context) => AddEvent(),
+        AppRoute.detailsEventRoute: (context) => EventDetails(),
+        AppRoute.editEventRoute: (context) => EditEvent(),
       },
       locale: context.locale,
       localizationsDelegates: context.localizationDelegates,

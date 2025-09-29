@@ -6,4 +6,6 @@ class AppRoute {
   static const String loginRoute = "login_route";
   static const String registerRoute = "register_route";
   static const String addEventRoute = "add_event_route";
+  static const String detailsEventRoute = "details_event_route";
+  static const String editEventRoute = "edit_event_route";
 }

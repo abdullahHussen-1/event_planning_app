@@ -4,8 +4,12 @@ import 'package:event_planning_app/UI/home_screen/taps/home/widget/item_List_eve
 import 'package:event_planning_app/model/app_list_model.dart';
 import 'package:event_planning_app/utils/app_assets.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
+import 'package:event_planning_app/utils/app_route.dart';
 import 'package:event_planning_app/utils/app_style.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../provider/app_provider_theme.dart';
 
 class HomeTap extends StatefulWidget {
   @override
@@ -19,6 +23,7 @@ class _HomeTapState extends State<HomeTap> {
   Widget build(BuildContext context) {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
+    var theme = Provider.of<AppProviderTheme>(context);
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -116,10 +121,23 @@ class _HomeTapState extends State<HomeTap> {
                 vertical: sizeHeight * 0.02,
                 horizontal: sizeWidth * 0.04,
               ),
-              itemBuilder: (context, index) => ItemListEven(),
+              itemBuilder: (context, index) => InkWell(
+                onTap: () {
+                  Navigator.pushNamed(
+                    context,
+                    AppRoute.detailsEventRoute,
+                    arguments: index,
+                  );
+                },
+                child: ItemListEven(
+                  image: theme.mode == ThemeMode.dark
+                      ? AppListModel.imageEventDark[index]
+                      : AppListModel.imageEventLight[index],
+                ),
+              ),
               separatorBuilder: (context, index) =>
                   SizedBox(height: sizeHeight * 0.02),
-              itemCount: 20,
+              itemCount: AppListModel.imageEventLight.length,
             ),
           ),
         ],
