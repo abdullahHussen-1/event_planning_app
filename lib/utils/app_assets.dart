@@ -49,4 +49,6 @@ class AppAssets {
   static const String iconDays = "assets/images/image_days.png";
   static const String iconTime = "assets/images/icon_time.png";
   static const String iconLocation = "assets/images/icon_location.png";
+  static const String iconEditEvent = "assets/images/icon_edit_event.png";
+  static const String iconDeleteEvent = "assets/images/icon_delete_event.png";
 }

@@ -35,7 +35,7 @@ class CustemElevatedButton extends StatelessWidget {
                   border: Border.all(color: AppColors.primaryLight),
                 ),
                 padding: EdgeInsets.symmetric(vertical: sizeHeight * 0.012),
-                margin: EdgeInsets.symmetric(vertical: sizeHeight * 0.02),
+                margin: EdgeInsets.symmetric(vertical: sizeHeight * 0.01),
                 child: child,
               ),
             )

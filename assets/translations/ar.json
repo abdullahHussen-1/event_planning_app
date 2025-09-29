@@ -78,6 +78,15 @@
     "chooseEventLocation": "اختر موقع الحدث",
     "addEvent": "إضافة حدث",
     "errorTitle": "من فضلك أدخل العنوان",
-    "errorDescription": "من فضلك أدخل الوصف"
+    "errorDescription": "من فضلك أدخل الوصف",
+    "errorDate": "من فضلك أدخل التاريخ",
+    "errorTime": "من فضلك أدخل الوقت"
+  },
+  "event_details": {
+    "eventDetails": "تفاصيل الحدث"
+  },
+  "edit_event": {
+    "editEvent": "تعديل الحدث",
+    "updateEvent": "تحديث الحدث"
   }
 }

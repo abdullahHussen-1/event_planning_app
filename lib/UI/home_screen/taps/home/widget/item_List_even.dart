@@ -1,10 +1,13 @@
-import 'package:event_planning_app/utils/app_assets.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
 import 'package:event_planning_app/utils/app_style.dart';
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
 
 class ItemListEven extends StatelessWidget {
+  String image;
+
+  ItemListEven({required this.image});
+
   @override
   Widget build(BuildContext context) {
     var sizeHeight = MediaQuery.of(context).size.height;
@@ -12,10 +15,7 @@ class ItemListEven extends StatelessWidget {
     return Container(
       height: sizeHeight * 0.3,
       decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(AppAssets.book_club_birthdayLight),
-          fit: BoxFit.fill,
-        ),
+        image: DecorationImage(image: AssetImage(image), fit: BoxFit.fill),
         borderRadius: BorderRadiusGeometry.circular(16),
       ),
       child: Column(

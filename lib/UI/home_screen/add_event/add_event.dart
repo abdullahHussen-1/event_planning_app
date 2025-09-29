@@ -21,6 +21,8 @@ class _AddEventState extends State<AddEvent> {
   DateTime? selectDate;
   TimeOfDay? selectTime;
   var formKey = GlobalKey<FormState>();
+  bool checkDate = true;
+  bool checkTime = true;
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +153,15 @@ class _AddEventState extends State<AddEvent> {
                     ),
                   ],
                 ),
-
+                checkDate
+                    ? SizedBox()
+                    : Container(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          "create_event.errorDate",
+                          style: AppStyle.error16red,
+                        ).tr(),
+                      ),
                 Row(
                   children: [
                     Image.asset(
@@ -175,7 +185,16 @@ class _AddEventState extends State<AddEvent> {
                     ),
                   ],
                 ),
-                SizedBox(height: sizeHeight * 0.02),
+                checkTime
+                    ? SizedBox()
+                    : Container(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          "create_event.errorTime",
+                          style: AppStyle.error16red,
+                        ).tr(),
+                      ),
+                SizedBox(height: sizeHeight * 0.012),
                 Text(
                   "create_event.location",
                   style: Theme.of(context).textTheme.labelSmall,
@@ -217,9 +236,7 @@ class _AddEventState extends State<AddEvent> {
                 ),
                 SizedBox(height: sizeHeight * 0.01),
                 CustemElevatedButton(
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {}
-                  },
+                  onPressed: checkCreateEvent,
                   text: "create_event.addEvent".tr(),
                 ),
               ],
@@ -248,5 +265,23 @@ class _AddEventState extends State<AddEvent> {
     );
     selectTime = choose;
     setState(() {});
+  }
+
+  void checkCreateEvent() {
+    if (selectDate == null) {
+      checkDate = false;
+      setState(() {});
+    } else {
+      checkDate = true;
+      setState(() {});
+    }
+    if (selectTime == null) {
+      checkTime = false;
+      setState(() {});
+    } else {
+      checkTime = true;
+      setState(() {});
+    }
+    if (formKey.currentState!.validate() && checkDate && checkTime) {}
   }
 }
