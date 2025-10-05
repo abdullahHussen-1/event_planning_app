@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "352772217141",
+    "project_id": "evently-planning-62f7d",
+    "storage_bucket": "evently-planning-62f7d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:352772217141:android:3ce02fa28ace897f2bd47c",
+        "android_client_info": {
+          "package_name": "com.example.event_planning_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2_GMIrM7SmQl-cjx-AV2KBW19Yk4E8hc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
