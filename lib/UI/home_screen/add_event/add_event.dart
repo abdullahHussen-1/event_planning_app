@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_planning_app/UI/home_screen/widgets/custem_text_form_field.dart';
+import 'package:event_planning_app/fire_base/fire_base_utils.dart';
 import 'package:event_planning_app/model/app_list_model.dart';
 import 'package:event_planning_app/provider/app_provider_theme.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
@@ -7,6 +8,8 @@ import 'package:event_planning_app/utils/app_style.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../model/event.dart';
+import '../../../provider/event_list_provider.dart';
 import '../../../utils/app_assets.dart';
 import '../taps/home/widget/event_tap.dart';
 import '../widgets/custem_Elevated_Button.dart';
@@ -23,12 +26,17 @@ class _AddEventState extends State<AddEvent> {
   var formKey = GlobalKey<FormState>();
   bool checkDate = true;
   bool checkTime = true;
+  TextEditingController titleController = TextEditingController();
+  TextEditingController descriptionController = TextEditingController();
+  String selectImage = '';
+  late EventListProvider eventProvider;
 
   @override
   Widget build(BuildContext context) {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
     var theme = Provider.of<AppProviderTheme>(context);
+    eventProvider = Provider.of<EventListProvider>(context);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.transparentColor,
@@ -57,8 +65,10 @@ class _AddEventState extends State<AddEvent> {
                     image: DecorationImage(
                       image: AssetImage(
                         theme.mode == ThemeMode.dark
-                            ? AppListModel.imageEventDark[selectIndex]
-                            : AppListModel.imageEventLight[selectIndex],
+                            ? selectImage =
+                                  AppListModel.imageEventDark[selectIndex]
+                            : selectImage =
+                                  AppListModel.imageEventLight[selectIndex],
                       ),
                       fit: BoxFit.fill,
                     ),
@@ -94,6 +104,7 @@ class _AddEventState extends State<AddEvent> {
                 SizedBox(height: sizeHeight * 0.01),
                 CustemTextFormField(
                   text: "create_event.eventTitle".tr(),
+                  controller: titleController,
                   prefixIcon: Image.asset(
                     AppAssets.iconEventTitle,
                     color: Theme.of(context).cardColor,
@@ -117,6 +128,7 @@ class _AddEventState extends State<AddEvent> {
                 SizedBox(height: sizeHeight * 0.01),
                 CustemTextFormField(
                   text: "create_event.eventDescription".tr(),
+                  controller: descriptionController,
                   hintStyleText:
                       Theme.of(context).textTheme.labelLarge as TextStyle,
                   styleText: Theme.of(context).textTheme.labelSmall,
@@ -282,6 +294,24 @@ class _AddEventState extends State<AddEvent> {
       checkTime = true;
       setState(() {});
     }
-    if (formKey.currentState!.validate() && checkDate && checkTime) {}
+    if (formKey.currentState!.validate() && checkDate && checkTime) {
+      //todo add in fire store
+      Event event = Event(
+        eventName: AppListModel.eventNameCreate[selectIndex],
+        title: titleController.text,
+        description: descriptionController.text,
+        eventImage: selectImage,
+        eventDateTime: selectDate!,
+        eventTime: selectTime!.format(context),
+      );
+      FireBaseUtils.addEventToFireStore(event).timeout(
+        Duration(seconds: 1),
+        onTimeout: () {
+          print("Event add successfully");
+          eventProvider.getAllEvent();
+          Navigator.pop(context);
+        },
+      );
+    }
   }
 }

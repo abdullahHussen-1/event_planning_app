@@ -2,11 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:event_planning_app/UI/home_screen/widgets/custem_text_form_field.dart';
 import 'package:event_planning_app/model/app_list_model.dart';
 import 'package:event_planning_app/provider/app_provider_theme.dart';
+import 'package:event_planning_app/provider/event_list_provider.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
+import 'package:event_planning_app/utils/app_route.dart';
 import 'package:event_planning_app/utils/app_style.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../model/event.dart';
 import '../../../utils/app_assets.dart';
 import '../taps/home/widget/event_tap.dart';
 import '../widgets/custem_Elevated_Button.dart';
@@ -17,19 +20,31 @@ class EditEvent extends StatefulWidget {
 }
 
 class _EditEventState extends State<EditEvent> {
-  int selectIndex = 0;
+  //todo number image list
+  //late int selectIndex;
+  int? selectIndex;
   DateTime? selectDate;
   TimeOfDay? selectTime;
   var formKey = GlobalKey<FormState>();
   bool checkDate = true;
   bool checkTime = true;
+  TextEditingController titleController = TextEditingController();
+
+  TextEditingController descriptionController = TextEditingController();
+  String selectImage = '';
+  late Event eventEdit;
+  late EventListProvider eventProvider;
 
   @override
   Widget build(BuildContext context) {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
     var theme = Provider.of<AppProviderTheme>(context);
-
+    eventProvider = Provider.of<EventListProvider>(context);
+    eventEdit = ModalRoute.of(context)!.settings.arguments as Event;
+    if (selectIndex == null) {
+      selectIndex = AppListModel.imageEventLight.indexOf(eventEdit.eventImage);
+    }
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.transparentColor,
@@ -58,8 +73,10 @@ class _EditEventState extends State<EditEvent> {
                     image: DecorationImage(
                       image: AssetImage(
                         theme.mode == ThemeMode.dark
-                            ? AppListModel.imageEventDark[selectIndex]
-                            : AppListModel.imageEventLight[selectIndex],
+                            ? selectImage =
+                                  AppListModel.imageEventDark[selectIndex!]
+                            : selectImage =
+                                  AppListModel.imageEventLight[selectIndex!],
                       ),
                       fit: BoxFit.fill,
                     ),
@@ -95,6 +112,13 @@ class _EditEventState extends State<EditEvent> {
                 SizedBox(height: sizeHeight * 0.01),
                 CustemTextFormField(
                   text: "create_event.eventTitle".tr(),
+                  controller: titleController.text.isEmpty
+                      ? titleController = TextEditingController(
+                          text: eventEdit.title,
+                        )
+                      : titleController = TextEditingController(
+                          text: titleController.text,
+                        ),
                   prefixIcon: Image.asset(
                     AppAssets.iconEventTitle,
                     color: Theme.of(context).cardColor,
@@ -118,6 +142,13 @@ class _EditEventState extends State<EditEvent> {
                 SizedBox(height: sizeHeight * 0.01),
                 CustemTextFormField(
                   text: "create_event.eventDescription".tr(),
+                  controller: descriptionController.text.isEmpty
+                      ? descriptionController = TextEditingController(
+                          text: eventEdit.description,
+                        )
+                      : descriptionController = TextEditingController(
+                          text: descriptionController.text,
+                        ),
                   hintStyleText:
                       Theme.of(context).textTheme.labelLarge as TextStyle,
                   styleText: Theme.of(context).textTheme.labelSmall,
@@ -147,7 +178,7 @@ class _EditEventState extends State<EditEvent> {
                       onPressed: chooseDate,
                       child: Text(
                         selectDate == null
-                            ? "create_event.chooseDate"
+                            ? "${eventEdit.eventDateTime.day}/${eventEdit.eventDateTime.month}/${eventEdit.eventDateTime.year}"
                             : "${selectDate!.day}/${selectDate!.month}/${selectDate!.year}",
                         style: AppStyle.medium16primary,
                       ).tr(),
@@ -179,7 +210,7 @@ class _EditEventState extends State<EditEvent> {
                       onPressed: chooseTime,
                       child: Text(
                         selectTime == null
-                            ? "create_event.chooseTime"
+                            ? eventEdit.eventTime
                             : selectTime!.format(context),
                         style: AppStyle.medium16primary,
                       ).tr(),
@@ -237,7 +268,7 @@ class _EditEventState extends State<EditEvent> {
                 ),
                 SizedBox(height: sizeHeight * 0.01),
                 CustemElevatedButton(
-                  onPressed: checkCreateEvent,
+                  onPressed: checkUpdateEvent,
                   text: "edit_event.updateEvent".tr(),
                 ),
               ],
@@ -268,21 +299,39 @@ class _EditEventState extends State<EditEvent> {
     setState(() {});
   }
 
-  void checkCreateEvent() {
-    if (selectDate == null) {
-      checkDate = false;
-      setState(() {});
-    } else {
-      checkDate = true;
-      setState(() {});
+  void checkUpdateEvent() {
+    if (formKey.currentState!.validate() && checkDate && checkTime) {
+      selectDate ??= eventEdit.eventDateTime;
+      if (selectTime == null) {
+        DateTime dateTime;
+        dateTime = DateFormat.jm().parse(eventEdit.eventTime);
+        selectTime = TimeOfDay.fromDateTime(dateTime);
+      }
+
+      Event eventUpdate = Event(
+        id: eventEdit.id,
+        eventName: AppListModel.eventNameCreate[selectIndex!],
+        title: titleController.text,
+        description: descriptionController.text,
+        eventImage: selectImage,
+        eventDateTime: selectDate!,
+        eventTime: selectTime!.format(context),
+      );
+      eventProvider.upDateEvent(eventUpdate);
+      Future.delayed(Duration(seconds: 1), () {
+        print("ssssssssssssss");
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          AppRoute.homeRoute,
+          (route) => false,
+        );
+      });
     }
-    if (selectTime == null) {
-      checkTime = false;
-      setState(() {});
-    } else {
-      checkTime = true;
-      setState(() {});
-    }
-    if (formKey.currentState!.validate() && checkDate && checkTime) {}
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    eventProvider.getAllEvent();
   }
 }
