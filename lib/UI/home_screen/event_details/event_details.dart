@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_planning_app/provider/event_list_provider.dart';
 import 'package:event_planning_app/utils/app_assets.dart';
 import 'package:event_planning_app/utils/app_route.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../model/app_list_model.dart';
-import '../../../provider/app_provider_theme.dart';
+import '../../../model/event.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_style.dart';
 import '../widgets/custem_Elevated_Button.dart';
@@ -13,10 +13,10 @@ import '../widgets/custem_Elevated_Button.dart';
 class EventDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    int index = ModalRoute.of(context)!.settings.arguments as int;
+    Event event = ModalRoute.of(context)!.settings.arguments as Event;
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
-    var theme = Provider.of<AppProviderTheme>(context);
+    var eventProvider = Provider.of<EventListProvider>(context);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.transparentColor,
@@ -29,12 +29,23 @@ class EventDetails extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () {
-              Navigator.pushNamed(context, AppRoute.editEventRoute);
+              Navigator.pushNamed(
+                context,
+                AppRoute.editEventRoute,
+                arguments: event,
+              );
             },
             icon: Image.asset(AppAssets.iconEditEvent),
           ),
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              eventProvider.deleteEvent(id: event.id);
+              Future.delayed(Duration(seconds: 1), () {
+                print("delete event");
+                eventProvider.getAllEvent();
+                Navigator.pop(context);
+              });
+            },
             icon: Image.asset(AppAssets.iconDeleteEvent),
           ),
         ],
@@ -53,21 +64,14 @@ class EventDetails extends StatelessWidget {
                 height: sizeHeight * 0.25,
                 decoration: BoxDecoration(
                   image: DecorationImage(
-                    image: AssetImage(
-                      theme.mode == ThemeMode.dark
-                          ? AppListModel.imageEventDark[index]
-                          : AppListModel.imageEventLight[index],
-                    ),
+                    image: AssetImage(event.eventImage),
                     fit: BoxFit.fill,
                   ),
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
               SizedBox(height: sizeHeight * 0.02),
-              Text(
-                "We Are Going To Play Football",
-                style: AppStyle.medium24primary,
-              ),
+              Text(event.title, style: AppStyle.medium24primary),
               SizedBox(height: sizeHeight * 0.02),
               CustemElevatedButton(
                 text: "",
@@ -95,11 +99,13 @@ class EventDetails extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "21 November 2024 ",
+                            DateFormat(
+                              'd MMMM yyyy',
+                            ).format(event.eventDateTime),
                             style: AppStyle.medium16primary,
                           ),
                           Text(
-                            "12:12PM ",
+                            event.eventTime,
                             style: Theme.of(context).textTheme.labelSmall,
                           ),
                         ],
@@ -161,7 +167,7 @@ class EventDetails extends StatelessWidget {
               ).tr(),
               SizedBox(height: sizeHeight * 0.01),
               Text(
-                "Lorem ipsum dolor sit amet consectetur. Vulputate eleifend suscipit eget neque senectus a. Nulla at non malesuada odio duis lectus amet nisi sit. Risus hac enim maecenas auctor et. At cras massa diam porta facilisi lacus purus. Iaculis eget quis ut amet. Sit ac malesuada nisi quis  feugiat.",
+                event.description,
                 style: Theme.of(context).textTheme.labelSmall,
               ),
             ],

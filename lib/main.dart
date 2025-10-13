@@ -1,7 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_planning_app/firebase_options.dart';
 import 'package:event_planning_app/provider/app_provider_language.dart';
 import 'package:event_planning_app/provider/app_provider_theme.dart';
+import 'package:event_planning_app/provider/event_list_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +13,7 @@ import 'my_app.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await FirebaseFirestore.instance.disableNetwork();
   await EasyLocalization.ensureInitialized();
   runApp(
     EasyLocalization(
@@ -21,6 +24,7 @@ void main() async {
         providers: [
           ChangeNotifierProvider(create: (context) => AppProviderTheme()),
           ChangeNotifierProvider(create: (context) => AppProviderLanguage()),
+          ChangeNotifierProvider(create: (context) => EventListProvider()),
         ],
         child: MyApp(),
       ),

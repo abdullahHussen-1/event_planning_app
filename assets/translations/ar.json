@@ -36,7 +36,8 @@
     "bookClub": "نادي الكتاب",
     "exhibition": "معرض",
     "holiday": "عطلة",
-    "eating": "تناول الطعام"
+    "eating": "تناول الطعام",
+    "no_events_found": "لا توجد أحداث"
   },
   "login": {
     "forgetPassword": "هل نسيت كلمة المرور؟",

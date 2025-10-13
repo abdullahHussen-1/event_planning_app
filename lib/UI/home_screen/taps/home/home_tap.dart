@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:event_planning_app/UI/home_screen/taps/home/widget/event_tap.dart';
 import 'package:event_planning_app/UI/home_screen/taps/home/widget/item_List_even.dart';
 import 'package:event_planning_app/model/app_list_model.dart';
+import 'package:event_planning_app/provider/event_list_provider.dart';
 import 'package:event_planning_app/utils/app_assets.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
 import 'package:event_planning_app/utils/app_route.dart';
@@ -9,21 +10,22 @@ import 'package:event_planning_app/utils/app_style.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../provider/app_provider_theme.dart';
-
 class HomeTap extends StatefulWidget {
   @override
   State<HomeTap> createState() => _HomeTapState();
 }
 
 class _HomeTapState extends State<HomeTap> {
-  int selectedIndex = 0;
+  late EventListProvider eventProvider;
 
   @override
   Widget build(BuildContext context) {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
-    var theme = Provider.of<AppProviderTheme>(context);
+    eventProvider = Provider.of<EventListProvider>(context);
+    if (eventProvider.eventList.isEmpty) {
+      eventProvider.getAllEvent();
+    }
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -94,8 +96,7 @@ class _HomeTapState extends State<HomeTap> {
                     indicatorColor: AppColors.transparentColor,
                     dividerColor: AppColors.transparentColor,
                     onTap: (value) {
-                      selectedIndex = value;
-                      setState(() {});
+                      eventProvider.changeSelectIndex(value);
                     },
                     tabs: List.generate(
                       AppListModel.eventName.length,
@@ -103,7 +104,7 @@ class _HomeTapState extends State<HomeTap> {
                         text: AppListModel.eventName[index].tr(),
                         icon: AppListModel.iconName[index],
                         isSelected:
-                            selectedIndex ==
+                            eventProvider.selectedIndex ==
                             AppListModel.eventName.indexOf(
                               AppListModel.eventName[index],
                             ),
@@ -116,29 +117,36 @@ class _HomeTapState extends State<HomeTap> {
             ),
           ),
           Expanded(
-            child: ListView.separated(
-              padding: EdgeInsetsGeometry.symmetric(
-                vertical: sizeHeight * 0.02,
-                horizontal: sizeWidth * 0.04,
-              ),
-              itemBuilder: (context, index) => InkWell(
-                onTap: () {
-                  Navigator.pushNamed(
-                    context,
-                    AppRoute.detailsEventRoute,
-                    arguments: index,
-                  );
-                },
-                child: ItemListEven(
-                  image: theme.mode == ThemeMode.dark
-                      ? AppListModel.imageEventDark[index]
-                      : AppListModel.imageEventLight[index],
-                ),
-              ),
-              separatorBuilder: (context, index) =>
-                  SizedBox(height: sizeHeight * 0.02),
-              itemCount: AppListModel.imageEventLight.length,
-            ),
+            child: eventProvider.eventFilterList.isEmpty
+                ? Center(
+                    child: Text(
+                      "home.no_events_found",
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineLarge!.copyWith(fontSize: 24),
+                    ).tr(),
+                  )
+                : ListView.separated(
+                    padding: EdgeInsetsGeometry.symmetric(
+                      vertical: sizeHeight * 0.02,
+                      horizontal: sizeWidth * 0.04,
+                    ),
+                    itemBuilder: (context, index) => InkWell(
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          AppRoute.detailsEventRoute,
+                          arguments: eventProvider.eventFilterList[index],
+                        );
+                      },
+                      child: ItemListEven(
+                        event: eventProvider.eventFilterList[index],
+                      ),
+                    ),
+                    separatorBuilder: (context, index) =>
+                        SizedBox(height: sizeHeight * 0.02),
+                    itemCount: eventProvider.eventFilterList.length,
+                  ),
           ),
         ],
       ),

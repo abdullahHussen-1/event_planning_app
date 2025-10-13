@@ -36,7 +36,8 @@
     "bookClub": "Book Club",
     "exhibition": "Exhibition",
     "holiday": "Holiday",
-    "eating": "Eating"
+    "eating": "Eating",
+    "no_events_found": "No Events found"
   },
   "login": {
     "forgetPassword": "Forget Password?",
