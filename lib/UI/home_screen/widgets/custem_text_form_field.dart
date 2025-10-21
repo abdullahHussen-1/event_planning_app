@@ -3,6 +3,7 @@ import 'package:event_planning_app/utils/app_style.dart';
 import 'package:flutter/material.dart';
 
 typedef validator = String? Function(String?)?;
+//typedef onChange = String? Function(String?)?;
 
 class CustemTextFormField extends StatelessWidget {
   Color borderSideColor;
@@ -16,6 +17,7 @@ class CustemTextFormField extends StatelessWidget {
   bool obscureText;
   TextEditingController? controller;
   int maxLines;
+  Function(String)? onChange;
 
   CustemTextFormField({
     required this.text,
@@ -29,6 +31,7 @@ class CustemTextFormField extends StatelessWidget {
     this.obscureText = false,
     this.controller,
     this.maxLines = 1,
+    this.onChange,
   });
 
   @override
@@ -55,6 +58,7 @@ class CustemTextFormField extends StatelessWidget {
       ),
       style: styleText,
       validator: validatorfancetion,
+      onChanged: onChange,
     );
   }
 

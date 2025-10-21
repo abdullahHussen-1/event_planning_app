@@ -81,13 +81,16 @@
     "errorTitle": "من فضلك أدخل العنوان",
     "errorDescription": "من فضلك أدخل الوصف",
     "errorDate": "من فضلك أدخل التاريخ",
-    "errorTime": "من فضلك أدخل الوقت"
+    "errorTime": "من فضلك أدخل الوقت",
+    "event_added_successfully": "تم إضافة الحدث بنجاح"
   },
   "event_details": {
-    "eventDetails": "تفاصيل الحدث"
+    "eventDetails": "تفاصيل الحدث",
+    "event_delete_successfully": "تم حذف الحدث بنجاح"
   },
   "edit_event": {
     "editEvent": "تعديل الحدث",
-    "updateEvent": "تحديث الحدث"
+    "updateEvent": "تحديث الحدث",
+    "event_updated_successfully": "تم تحديث الحدث بنجاح"
   }
 }

@@ -9,5 +9,6 @@ class AppColors {
   static const Color whiteColor = Color(0xffFFFFFF);
   static const Color redColor = Color(0xffFF5659);
   static const Color grayColor = Color(0xff7B7B7B);
+  static const Color greenColor = Color(0xFF388E3C);
   static const Color transparentColor = Colors.transparent;
 }

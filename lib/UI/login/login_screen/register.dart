@@ -1,13 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:event_planning_app/fire_base/fire_base_online_utils.dart';
+import 'package:event_planning_app/model/model_users.dart';
 import 'package:event_planning_app/provider/app_provider_language.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
 import 'package:event_planning_app/utils/app_route.dart';
 import 'package:event_planning_app/utils/app_style.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
 
+import '../../../provider/user_provider.dart';
 import '../../../utils/app_assets.dart';
+import '../../../utils/dialog_utils.dart';
 import '../../home_screen/widgets/custem_Elevated_Button.dart';
 import '../../home_screen/widgets/custem_text_form_field.dart';
 
@@ -21,10 +26,12 @@ class _RegisterState extends State<Register> {
   bool showRePassword = false;
   bool checkLanguage = false;
   final formKey = GlobalKey<FormState>();
-  TextEditingController password = TextEditingController();
-  TextEditingController rePassword = TextEditingController();
-  TextEditingController name = TextEditingController();
-  TextEditingController email = TextEditingController();
+  TextEditingController password = TextEditingController(text: "12345678*A#");
+  TextEditingController rePassword = TextEditingController(text: "12345678*A#");
+  TextEditingController name = TextEditingController(text: "Abdullah");
+  TextEditingController email = TextEditingController(
+    text: "abdullah@gmail.com",
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +181,7 @@ class _RegisterState extends State<Register> {
                     if (!passwordValid) {
                       return "login.errorPassword8".tr();
                     }
-                    if (password != rePassword) {
+                    if (password.text != rePassword.text) {
                       return "register.rePasswordNotMatch".tr();
                     }
                     return null;
@@ -184,15 +191,7 @@ class _RegisterState extends State<Register> {
                 CustemElevatedButton(
                   text: "login.create".tr(),
 
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        AppRoute.homeRoute,
-                        (route) => false,
-                      );
-                    }
-                  },
+                  onPressed: checkRegister,
                 ),
                 SizedBox(height: sizeHeight * 0.02),
                 Row(
@@ -247,5 +246,102 @@ class _RegisterState extends State<Register> {
         ),
       ),
     );
+  }
+
+  void checkRegister() async {
+    if (formKey.currentState!.validate()) {
+      //todo 1- showLoading
+      DialogUtils.showLoading(context: context, text: "Waiting...");
+      try {
+        final credential = await FirebaseAuth.instance
+            .createUserWithEmailAndPassword(
+              email: email.text,
+              password: password.text,
+            );
+        //todo save user in model user and firebase
+        ModelUsers user = ModelUsers(
+          id: credential.user?.uid ?? '',
+          name: name.text,
+          email: email.text,
+        );
+        await FireBaseOnlineUtils.addUserToFireStore(user);
+        //todo save provider
+        var userProvider = Provider.of<UserProvider>(context, listen: false);
+        userProvider.changeUser(user);
+        //todo 2- hedLoading
+        DialogUtils.hedLoading(context: context);
+        //todo 3- shoeMassage
+        DialogUtils.shoeMassage(
+          context: context,
+          massage: "Register Successfully.",
+          title: "Success",
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  AppRoute.homeRoute,
+                  (route) => false,
+                );
+              },
+              child: Text("OK", style: AppStyle.medium16primary),
+            ),
+          ],
+        );
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'weak-password') {
+          //todo 2- hedLoading
+          DialogUtils.hedLoading(context: context);
+          //todo 3- shoeMassage
+          DialogUtils.shoeMassage(
+            context: context,
+            massage: "The password provided is too weak.",
+            title: "Error",
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: Text("OK", style: AppStyle.medium16primary),
+              ),
+            ],
+          );
+        } else if (e.code == 'email-already-in-use') {
+          //todo 2- hedLoading
+          DialogUtils.hedLoading(context: context);
+          //todo 3- shoeMassage
+          DialogUtils.shoeMassage(
+            context: context,
+            massage: "The account already exists for that email.",
+            title: "Error",
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: Text("OK", style: AppStyle.medium16primary),
+              ),
+            ],
+          );
+        }
+      } catch (e) {
+        //todo 2- hedLoading
+        DialogUtils.hedLoading(context: context);
+        //todo 3- shoeMassage
+        DialogUtils.shoeMassage(
+          context: context,
+          massage: e.toString(),
+          title: "Error",
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text("OK", style: AppStyle.medium16primary),
+            ),
+          ],
+        );
+      }
+    }
   }
 }

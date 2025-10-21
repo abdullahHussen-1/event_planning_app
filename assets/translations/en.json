@@ -81,13 +81,16 @@
     "errorTitle": "Please enter title",
     "errorDescription": "Please enter description",
     "errorDate": "Please Enter Date",
-    "errorTime": "Please Enter Time"
+    "errorTime": "Please Enter Time",
+    "event_added_successfully": "Event added successfully"
   },
   "event_details": {
-    "eventDetails": "Event Details"
+    "eventDetails": "Event Details",
+    "event_delete_successfully": "Event delete successfully"
   },
   "edit_event": {
     "editEvent": "Edit Event",
-    "updateEvent": "Update Event"
+    "updateEvent": "Update Event",
+    "event_updated_successfully": "Event updated successfully"
   }
 }

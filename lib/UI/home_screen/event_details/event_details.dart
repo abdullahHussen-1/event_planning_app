@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_planning_app/provider/event_list_provider.dart';
+import 'package:event_planning_app/provider/user_provider.dart';
 import 'package:event_planning_app/utils/app_assets.dart';
 import 'package:event_planning_app/utils/app_route.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../../../model/event.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_style.dart';
+import '../../../utils/toast_utils.dart';
 import '../widgets/custem_Elevated_Button.dart';
 
 class EventDetails extends StatelessWidget {
@@ -17,6 +19,8 @@ class EventDetails extends StatelessWidget {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
     var eventProvider = Provider.of<EventListProvider>(context);
+    var userProvider = Provider.of<UserProvider>(context);
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.transparentColor,
@@ -39,10 +43,17 @@ class EventDetails extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
-              eventProvider.deleteEvent(id: event.id);
+              eventProvider.deleteEvent(
+                id: event.id,
+                uId: userProvider.user!.id,
+              );
               Future.delayed(Duration(seconds: 1), () {
-                print("delete event");
-                eventProvider.getAllEvent();
+                ToastUtils.showToastMsg(
+                  msg: "event_details.event_delete_successfully".tr(),
+                  backgroundColor: AppColors.greenColor,
+                  textColor: AppColors.whiteColor,
+                );
+                eventProvider.getAllEvent(userProvider.user!.id);
                 Navigator.pop(context);
               });
             },

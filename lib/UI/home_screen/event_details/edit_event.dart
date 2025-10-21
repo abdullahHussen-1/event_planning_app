@@ -3,9 +3,11 @@ import 'package:event_planning_app/UI/home_screen/widgets/custem_text_form_field
 import 'package:event_planning_app/model/app_list_model.dart';
 import 'package:event_planning_app/provider/app_provider_theme.dart';
 import 'package:event_planning_app/provider/event_list_provider.dart';
+import 'package:event_planning_app/provider/user_provider.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
 import 'package:event_planning_app/utils/app_route.dart';
 import 'package:event_planning_app/utils/app_style.dart';
+import 'package:event_planning_app/utils/toast_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,34 +22,53 @@ class EditEvent extends StatefulWidget {
 }
 
 class _EditEventState extends State<EditEvent> {
-  //todo number image list
-  //late int selectIndex;
-  int? selectIndex;
+  int selectIndex = 0;
   DateTime? selectDate;
   TimeOfDay? selectTime;
-  var formKey = GlobalKey<FormState>();
-  bool checkDate = true;
-  bool checkTime = true;
-  TextEditingController titleController = TextEditingController();
 
-  TextEditingController descriptionController = TextEditingController();
-  String selectImage = '';
+  final formKey = GlobalKey<FormState>();
+
+  late TextEditingController titleController = TextEditingController();
+  late TextEditingController descriptionController = TextEditingController();
+
+  late String selectImage;
   late Event eventEdit;
   late EventListProvider eventProvider;
+  late var userProvider;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    eventEdit = ModalRoute.of(context)!.settings.arguments as Event;
+    eventProvider = Provider.of<EventListProvider>(context, listen: false);
+
+    titleController = TextEditingController(text: eventEdit.title);
+    descriptionController = TextEditingController(text: eventEdit.description);
+
+    selectIndex = AppListModel.imageEventLight.indexOf(eventEdit.eventImage);
+    //selectDate = eventEdit.eventDateTime;
+    DateTime parsedTime = isArabicTime(eventEdit.eventTime)
+        ? DateFormat('h:mm a', 'ar').parse(eventEdit.eventTime)
+        : DateFormat.jm().parse(eventEdit.eventTime);
+    selectTime = TimeOfDay.fromDateTime(parsedTime);
+    selectImage = eventEdit.eventImage;
+  }
+
+  bool isArabicTime(String time) {
+    return RegExp(r'[٠-٩]').hasMatch(time);
+  }
 
   @override
   Widget build(BuildContext context) {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
     var theme = Provider.of<AppProviderTheme>(context);
-    eventProvider = Provider.of<EventListProvider>(context);
-    eventEdit = ModalRoute.of(context)!.settings.arguments as Event;
-    if (selectIndex == null) {
-      selectIndex = AppListModel.imageEventLight.indexOf(eventEdit.eventImage);
-    }
+    userProvider = Provider.of<UserProvider>(context);
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.transparentColor,
+        backgroundColor: Colors.transparent,
         centerTitle: true,
         title: Text(
           "edit_event.editEvent",
@@ -73,10 +94,8 @@ class _EditEventState extends State<EditEvent> {
                     image: DecorationImage(
                       image: AssetImage(
                         theme.mode == ThemeMode.dark
-                            ? selectImage =
-                                  AppListModel.imageEventDark[selectIndex!]
-                            : selectImage =
-                                  AppListModel.imageEventLight[selectIndex!],
+                            ? AppListModel.imageEventDark[selectIndex!]
+                            : AppListModel.imageEventLight[selectIndex!],
                       ),
                       fit: BoxFit.fill,
                     ),
@@ -90,8 +109,9 @@ class _EditEventState extends State<EditEvent> {
                     scrollDirection: Axis.horizontal,
                     itemBuilder: (context, index) => InkWell(
                       onTap: () {
-                        selectIndex = index;
-                        setState(() {});
+                        setState(() {
+                          selectIndex = index;
+                        });
                       },
                       child: EventTap(
                         text: AppListModel.eventNameCreate[index].tr(),
@@ -99,26 +119,19 @@ class _EditEventState extends State<EditEvent> {
                         icon: AppListModel.iconNameCreate[index],
                       ),
                     ),
-                    separatorBuilder: (context, index) =>
+                    separatorBuilder: (_, __) =>
                         SizedBox(width: sizeWidth * 0.04),
                     itemCount: AppListModel.eventNameCreate.length,
                   ),
                 ),
                 SizedBox(height: sizeHeight * 0.01),
+
                 Text(
                   "create_event.title",
                   style: Theme.of(context).textTheme.labelSmall,
                 ).tr(),
-                SizedBox(height: sizeHeight * 0.01),
                 CustemTextFormField(
-                  text: "create_event.eventTitle".tr(),
-                  controller: titleController.text.isEmpty
-                      ? titleController = TextEditingController(
-                          text: eventEdit.title,
-                        )
-                      : titleController = TextEditingController(
-                          text: titleController.text,
-                        ),
+                  controller: titleController,
                   prefixIcon: Image.asset(
                     AppAssets.iconEventTitle,
                     color: Theme.of(context).cardColor,
@@ -128,40 +141,38 @@ class _EditEventState extends State<EditEvent> {
                   styleText: Theme.of(context).textTheme.labelSmall,
                   borderSideColor: Theme.of(context).cardColor,
                   validatorfancetion: (text) {
-                    if (text!.trim().isEmpty || text == null) {
+                    if (text!.trim().isEmpty) {
                       return "create_event.errorTitle".tr();
                     }
                     return null;
                   },
+                  text: '',
                 ),
+
                 SizedBox(height: sizeHeight * 0.01),
+
                 Text(
                   "create_event.description",
                   style: Theme.of(context).textTheme.labelSmall,
                 ).tr(),
-                SizedBox(height: sizeHeight * 0.01),
                 CustemTextFormField(
-                  text: "create_event.eventDescription".tr(),
-                  controller: descriptionController.text.isEmpty
-                      ? descriptionController = TextEditingController(
-                          text: eventEdit.description,
-                        )
-                      : descriptionController = TextEditingController(
-                          text: descriptionController.text,
-                        ),
+                  controller: descriptionController,
                   hintStyleText:
                       Theme.of(context).textTheme.labelLarge as TextStyle,
                   styleText: Theme.of(context).textTheme.labelSmall,
                   borderSideColor: Theme.of(context).cardColor,
                   maxLines: 4,
                   validatorfancetion: (text) {
-                    if (text!.trim().isEmpty || text == null) {
+                    if (text!.trim().isEmpty) {
                       return "create_event.errorDescription".tr();
                     }
                     return null;
                   },
+                  text: '',
                 ),
+
                 SizedBox(height: sizeHeight * 0.02),
+
                 Row(
                   children: [
                     Image.asset(
@@ -173,27 +184,19 @@ class _EditEventState extends State<EditEvent> {
                       "create_event.eventDate",
                       style: Theme.of(context).textTheme.labelSmall,
                     ).tr(),
-                    Spacer(),
+                    const Spacer(),
                     TextButton(
                       onPressed: chooseDate,
                       child: Text(
-                        selectDate == null
-                            ? "${eventEdit.eventDateTime.day}/${eventEdit.eventDateTime.month}/${eventEdit.eventDateTime.year}"
-                            : "${selectDate!.day}/${selectDate!.month}/${selectDate!.year}",
+                        DateFormat(
+                          'dd MMMM yyyy',
+                        ).format(selectDate ?? eventEdit.eventDateTime),
                         style: AppStyle.medium16primary,
-                      ).tr(),
+                      ),
                     ),
                   ],
                 ),
-                checkDate
-                    ? SizedBox()
-                    : Container(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          "create_event.errorDate",
-                          style: AppStyle.error16red,
-                        ).tr(),
-                      ),
+
                 Row(
                   children: [
                     Image.asset(
@@ -205,68 +208,19 @@ class _EditEventState extends State<EditEvent> {
                       "create_event.eventTime",
                       style: Theme.of(context).textTheme.labelSmall,
                     ).tr(),
-                    Spacer(),
+                    const Spacer(),
                     TextButton(
                       onPressed: chooseTime,
                       child: Text(
-                        selectTime == null
-                            ? eventEdit.eventTime
-                            : selectTime!.format(context),
+                        selectTime?.format(context) ?? eventEdit.eventTime,
                         style: AppStyle.medium16primary,
-                      ).tr(),
+                      ),
                     ),
                   ],
                 ),
-                checkTime
-                    ? SizedBox()
-                    : Container(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          "create_event.errorTime",
-                          style: AppStyle.error16red,
-                        ).tr(),
-                      ),
-                SizedBox(height: sizeHeight * 0.012),
-                Text(
-                  "create_event.location",
-                  style: Theme.of(context).textTheme.labelSmall,
-                ).tr(),
-                CustemElevatedButton(
-                  text: "",
-                  checkIcon: true,
-                  onPressed: () {},
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: sizeWidth * 0.02),
-                    child: Row(
-                      children: [
-                        Container(
-                          alignment: Alignment.center,
-                          width: sizeWidth * 0.11,
-                          height: sizeHeight * 0.06,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Image.asset(
-                            AppAssets.iconLocation,
-                            color: Theme.of(context).scaffoldBackgroundColor,
-                          ),
-                        ),
-                        SizedBox(width: sizeWidth * 0.02),
-                        Text(
-                          "create_event.chooseEventLocation",
-                          style: AppStyle.medium16primary,
-                        ).tr(),
-                        Spacer(),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: AppColors.primaryLight,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: sizeHeight * 0.01),
+
+                SizedBox(height: sizeHeight * 0.02),
+
                 CustemElevatedButton(
                   onPressed: checkUpdateEvent,
                   text: "edit_event.updateEvent".tr(),
@@ -282,44 +236,47 @@ class _EditEventState extends State<EditEvent> {
   void chooseDate() async {
     var choose = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: selectDate ?? DateTime.now(),
       firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(Duration(days: 365)),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
     );
-    selectDate = choose;
-    setState(() {});
+    if (choose != null) {
+      selectDate = choose;
+      setState(() {});
+    }
   }
 
   void chooseTime() async {
     var choose = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(),
+      initialTime: selectTime ?? TimeOfDay.now(),
     );
-    selectTime = choose;
-    setState(() {});
+    if (choose != null) setState(() => selectTime = choose);
   }
 
   void checkUpdateEvent() {
-    if (formKey.currentState!.validate() && checkDate && checkTime) {
-      selectDate ??= eventEdit.eventDateTime;
-      if (selectTime == null) {
-        DateTime dateTime;
-        dateTime = DateFormat.jm().parse(eventEdit.eventTime);
-        selectTime = TimeOfDay.fromDateTime(dateTime);
-      }
-
+    if (formKey.currentState!.validate()) {
       Event eventUpdate = Event(
         id: eventEdit.id,
-        eventName: AppListModel.eventNameCreate[selectIndex!],
+        eventName: AppListModel.eventNameCreate[selectIndex],
         title: titleController.text,
         description: descriptionController.text,
-        eventImage: selectImage,
-        eventDateTime: selectDate!,
-        eventTime: selectTime!.format(context),
+        eventImage: AppListModel.imageEventLight[selectIndex],
+        eventDateTime: selectDate ?? eventEdit.eventDateTime,
+        eventTime: selectTime == null
+            ? eventEdit.eventTime
+            : selectTime!.format(context),
+        isFavorite: eventEdit.isFavorite,
       );
-      eventProvider.upDateEvent(eventUpdate);
-      Future.delayed(Duration(seconds: 1), () {
-        print("ssssssssssssss");
+      print(selectDate);
+      eventProvider.upDateEvent(eventUpdate, userProvider.user!.id);
+
+      Future.delayed(const Duration(seconds: 1), () {
+        ToastUtils.showToastMsg(
+          msg: "edit_event.event_updated_successfully".tr(),
+          backgroundColor: AppColors.greenColor,
+          textColor: AppColors.whiteColor,
+        );
         Navigator.pushNamedAndRemoveUntil(
           context,
           AppRoute.homeRoute,
@@ -331,7 +288,11 @@ class _EditEventState extends State<EditEvent> {
 
   @override
   void dispose() {
+    eventProvider.selectedIndex == 0
+        ? eventProvider.getAllEvent(userProvider.user!.id)
+        : eventProvider.getFilterEvent(userProvider.user!.id);
+    titleController.dispose();
+    descriptionController.dispose();
     super.dispose();
-    eventProvider.getAllEvent();
   }
 }
