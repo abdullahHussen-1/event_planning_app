@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_planning_app/model/event.dart';
 import 'package:event_planning_app/provider/event_list_provider.dart';
+import 'package:event_planning_app/provider/user_provider.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
 import 'package:event_planning_app/utils/app_style.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,8 @@ class ItemListEven extends StatelessWidget {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
     var eventProvider = Provider.of<EventListProvider>(context);
+    var userProvider = Provider.of<UserProvider>(context);
+
     return Container(
       height: sizeHeight * 0.3,
       decoration: BoxDecoration(
@@ -36,8 +39,8 @@ class ItemListEven extends StatelessWidget {
               horizontal: sizeWidth * 0.02,
             ),
             padding: EdgeInsets.symmetric(
-              vertical: sizeHeight * 0.008,
-              horizontal: sizeWidth * 0.04,
+              vertical: sizeHeight * 0.005,
+              horizontal: sizeWidth * 0.03,
             ),
             decoration: BoxDecoration(
               color: Theme.of(context).dividerColor,
@@ -61,10 +64,7 @@ class ItemListEven extends StatelessWidget {
               vertical: sizeHeight * 0.01,
               horizontal: sizeWidth * 0.02,
             ),
-            padding: EdgeInsets.symmetric(
-              vertical: sizeHeight * 0.01,
-              horizontal: sizeWidth * 0.04,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: sizeWidth * 0.02),
             decoration: BoxDecoration(
               color: Theme.of(context).dividerColor,
               borderRadius: BorderRadiusGeometry.circular(8),
@@ -80,7 +80,10 @@ class ItemListEven extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () {
-                    eventProvider.upDateIsFavoriteEvents(event);
+                    eventProvider.upDateIsFavoriteEvents(
+                      event,
+                      userProvider.user!.id,
+                    );
                   },
                   icon: event.isFavorite
                       ? Icon(

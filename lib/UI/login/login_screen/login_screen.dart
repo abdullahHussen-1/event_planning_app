@@ -1,14 +1,21 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:event_planning_app/UI/home_screen/widgets/custem_text_form_field.dart';
+import 'package:event_planning_app/fire_base/fire_base_online_utils.dart';
+import 'package:event_planning_app/model/model_users.dart';
 import 'package:event_planning_app/provider/app_provider_language.dart';
 import 'package:event_planning_app/utils/app_assets.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
 import 'package:event_planning_app/utils/app_route.dart';
 import 'package:event_planning_app/utils/app_style.dart';
+import 'package:event_planning_app/utils/dialog_utils.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
+import '../../../provider/event_list_provider.dart';
+import '../../../provider/user_provider.dart';
 import '../../home_screen/widgets/custem_Elevated_Button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -20,6 +27,10 @@ class _LoginScreenState extends State<LoginScreen> {
   bool showPassword = false;
   bool checkLanguage = false;
   final formKey = GlobalKey<FormState>();
+  TextEditingController email = TextEditingController(
+    text: "abdullah@gmail.com",
+  );
+  TextEditingController password = TextEditingController(text: "12345678*A#");
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Image.asset(AppAssets.loginLogo),
                   SizedBox(height: sizeHeight * 0.02),
                   CustemTextFormField(
+                    controller: email,
                     keyboardType: TextInputType.emailAddress,
                     text: "login.email".tr(),
                     prefixIcon: Image.asset(
@@ -64,6 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   SizedBox(height: sizeHeight * 0.02),
                   CustemTextFormField(
+                    controller: password,
                     keyboardType: TextInputType.visiblePassword,
                     obscureText: !showPassword,
                     text: "login.password".tr(),
@@ -118,14 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(height: sizeHeight * 0.02),
                   CustemElevatedButton(
                     text: "login.login".tr(),
-                    onPressed: () {
-                      if (formKey.currentState!.validate()) {
-                        Navigator.pushReplacementNamed(
-                          context,
-                          AppRoute.homeRoute,
-                        );
-                      }
-                    },
+                    onPressed: checkLogin,
                   ),
                   SizedBox(height: sizeHeight * 0.02),
                   Row(
@@ -170,7 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   CustemElevatedButton(
                     text: "",
                     checkIcon: true,
-                    onPressed: () {},
+                    onPressed: loginGoogle,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -215,5 +221,172 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+
+  void checkLogin() async {
+    if (formKey.currentState!.validate()) {
+      //todo 1- showLoading
+      DialogUtils.showLoading(context: context, text: "Loading...");
+      try {
+        final credential = await FirebaseAuth.instance
+            .signInWithEmailAndPassword(
+              email: email.text,
+              password: password.text,
+            );
+        //todo read user in firebase fireStore
+        var user = await FireBaseOnlineUtils.readUserFromFireBase(
+          credential.user?.uid ?? '',
+        );
+        if (user == null) {
+          return;
+        }
+        //todo save in provider
+        var userProvider = Provider.of<UserProvider>(context, listen: false);
+        userProvider.changeUser(user);
+        var eventProvider = Provider.of<EventListProvider>(
+          context,
+          listen: false,
+        );
+        eventProvider.changeSelectIndex(0, userProvider.user!.id);
+        //todo 2- hedLoading
+        DialogUtils.hedLoading(context: context);
+        //todo 3- shoeMassage
+        DialogUtils.shoeMassage(
+          context: context,
+          massage: "Login Successfully.",
+          title: "Success",
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  AppRoute.homeRoute,
+                  (route) => false,
+                );
+              },
+              child: Text("OK", style: AppStyle.medium16primary),
+            ),
+          ],
+        );
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'invalid-credential') {
+          //todo 2- hedLoading
+          DialogUtils.hedLoading(context: context);
+          //todo 3- shoeMassage
+          DialogUtils.shoeMassage(
+            context: context,
+            massage:
+                "The supplied auth credential is incorrect, malformed or has expired.",
+            title: "Error",
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: Text("OK", style: AppStyle.medium16primary),
+              ),
+            ],
+          );
+        }
+      } catch (e) {
+        //todo 2- hedLoading
+        DialogUtils.hedLoading(context: context);
+        //todo 3- shoeMassage
+        DialogUtils.shoeMassage(
+          context: context,
+          massage: e.toString(),
+          title: "Error",
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text("OK", style: AppStyle.medium16primary),
+            ),
+          ],
+        );
+      }
+    }
+  }
+
+  Future<void> loginGoogle() async {
+    DialogUtils.showLoading(context: context, text: "Loading...");
+    try {
+      // Trigger the authentication flow
+      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) {
+        //todo 2- hedLoading
+        DialogUtils.hedLoading(context: context);
+        //todo 3- shoeMassage
+        DialogUtils.shoeMassage(
+          context: context,
+          massage: "You have cancelled the Google sign-in process.",
+          title: "Error",
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text("OK", style: AppStyle.medium16primary),
+            ),
+          ],
+        );
+        return;
+      }
+
+      // Obtain the auth details from the request
+      final GoogleSignInAuthentication? googleAuth =
+          await googleUser?.authentication;
+
+      // Create a new credential
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth?.accessToken,
+        idToken: googleAuth?.idToken,
+      );
+
+      // Once signed in, return the UserCredential
+      UserCredential userCredential = await FirebaseAuth.instance
+          .signInWithCredential(credential);
+      //todo save in provider
+      var userProvider = Provider.of<UserProvider>(context, listen: false);
+      userProvider.changeUser(userCredential.user as ModelUsers);
+      //todo 2- hedLoading
+      DialogUtils.hedLoading(context: context);
+      //todo 3- shoeMassage
+      DialogUtils.shoeMassage(
+        context: context,
+        massage: "Login Successfully.",
+        title: "Success",
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                AppRoute.homeRoute,
+                (route) => false,
+              );
+            },
+            child: Text("OK", style: AppStyle.medium16primary),
+          ),
+        ],
+      );
+    } catch (e) {
+      //todo 2- hedLoading
+      DialogUtils.hedLoading(context: context);
+      //todo 3- shoeMassage
+      DialogUtils.shoeMassage(
+        context: context,
+        massage: e.toString(),
+        title: "Error",
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: Text("OK", style: AppStyle.medium16primary),
+          ),
+        ],
+      );
+    }
   }
 }

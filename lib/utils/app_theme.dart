@@ -11,6 +11,7 @@ class AppTheme {
     dividerColor: AppColors.whiteColor,
     canvasColor: AppColors.grayColor,
     cardColor: AppColors.grayColor,
+    hintColor: AppColors.whiteColor,
 
     scaffoldBackgroundColor: AppColors.backGroundLight,
     textTheme: TextTheme(
@@ -32,6 +33,7 @@ class AppTheme {
     dividerColor: AppColors.primaryDark,
     canvasColor: AppColors.primaryLight,
     cardColor: AppColors.whiteColor,
+    hintColor: AppColors.blackText,
     scaffoldBackgroundColor: AppColors.primaryDark,
     textTheme: TextTheme(
       headlineLarge: AppStyle.bold20white,

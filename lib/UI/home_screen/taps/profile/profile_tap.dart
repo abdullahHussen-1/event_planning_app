@@ -3,18 +3,29 @@ import 'package:event_planning_app/UI/home_screen/taps/profile/language/Language
 import 'package:event_planning_app/UI/home_screen/taps/profile/theme/theme_bottom_sheet.dart';
 import 'package:event_planning_app/utils/app_assets.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
+import 'package:event_planning_app/utils/app_route.dart';
 import 'package:event_planning_app/utils/app_style.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../provider/app_provider_theme.dart';
+import '../../../../provider/user_provider.dart';
+import '../../../../utils/dialog_utils.dart';
 
-class ProfileTap extends StatelessWidget {
+class ProfileTap extends StatefulWidget {
+  @override
+  State<ProfileTap> createState() => _ProfileTapState();
+}
+
+class _ProfileTapState extends State<ProfileTap> {
+  late var userProvider;
+
   @override
   Widget build(BuildContext context) {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
     var themeMode = Provider.of<AppProviderTheme>(context);
+    userProvider = Provider.of<UserProvider>(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -33,14 +44,14 @@ class ProfileTap extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "John Safwat",
+                    userProvider.user!.name,
                     style: AppStyle.bold24white,
                     overflow: TextOverflow.visible,
                     softWrap: true,
                   ),
                   SizedBox(height: sizeHeight * 0.01),
                   Text(
-                    "johnsafwat.route@gmail.com",
+                    userProvider.user!.email,
                     style: AppStyle.medium16white,
                     softWrap: true,
                     overflow: TextOverflow.visible,
@@ -156,7 +167,7 @@ class ProfileTap extends StatelessWidget {
                 ),
               ),
 
-              onPressed: () {},
+              onPressed: checkLogout,
               child: Row(
                 children: [
                   Icon(Icons.logout, color: AppColors.whiteColor),
@@ -184,5 +195,19 @@ class ProfileTap extends StatelessWidget {
       context: context,
       builder: (context) => ThemeBottomSheet(),
     );
+  }
+
+  void checkLogout() {
+    DialogUtils.showLoading(context: context, text: "Logout...");
+    Future.delayed(Duration(seconds: 1), () {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoute.loginRoute,
+        (route) => false,
+      );
+      // DialogUtils.hedLoading(context: context);
+    });
+
+    //DialogUtils.hedLoading(context: context);
   }
 }

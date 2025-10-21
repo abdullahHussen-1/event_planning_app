@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
       themeMode: themeMode.mode,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      initialRoute: AppRoute.homeRoute,
+      initialRoute: AppRoute.startOnboardingRoute,
       routes: {
         AppRoute.homeRoute: (context) => Home(),
         AppRoute.profileTapRoute: (context) => ProfileTap(),

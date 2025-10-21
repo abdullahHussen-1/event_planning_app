@@ -3,6 +3,7 @@ import 'package:event_planning_app/UI/home_screen/taps/home/widget/event_tap.dar
 import 'package:event_planning_app/UI/home_screen/taps/home/widget/item_List_even.dart';
 import 'package:event_planning_app/model/app_list_model.dart';
 import 'package:event_planning_app/provider/event_list_provider.dart';
+import 'package:event_planning_app/provider/user_provider.dart';
 import 'package:event_planning_app/utils/app_assets.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
 import 'package:event_planning_app/utils/app_route.dart';
@@ -23,8 +24,10 @@ class _HomeTapState extends State<HomeTap> {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
     eventProvider = Provider.of<EventListProvider>(context);
+    var userProvider = Provider.of<UserProvider>(context);
+
     if (eventProvider.eventList.isEmpty) {
-      eventProvider.getAllEvent();
+      eventProvider.getAllEvent(userProvider.user!.id);
     }
     return Scaffold(
       appBar: AppBar(
@@ -38,7 +41,7 @@ class _HomeTapState extends State<HomeTap> {
                 children: [
                   Text("home.welcome", style: AppStyle.regular14white).tr(),
                   Text(
-                    "Abdullah Hussein",
+                    userProvider.user!.name,
                     style: AppStyle.bold24white,
                     softWrap: true,
                     overflow: TextOverflow.visible,
@@ -96,7 +99,10 @@ class _HomeTapState extends State<HomeTap> {
                     indicatorColor: AppColors.transparentColor,
                     dividerColor: AppColors.transparentColor,
                     onTap: (value) {
-                      eventProvider.changeSelectIndex(value);
+                      eventProvider.changeSelectIndex(
+                        value,
+                        userProvider.user!.id,
+                      );
                     },
                     tabs: List.generate(
                       AppListModel.eventName.length,

@@ -3,8 +3,10 @@ import 'package:event_planning_app/UI/home_screen/widgets/custem_text_form_field
 import 'package:event_planning_app/fire_base/fire_base_utils.dart';
 import 'package:event_planning_app/model/app_list_model.dart';
 import 'package:event_planning_app/provider/app_provider_theme.dart';
+import 'package:event_planning_app/provider/user_provider.dart';
 import 'package:event_planning_app/utils/app_colors.dart';
 import 'package:event_planning_app/utils/app_style.dart';
+import 'package:event_planning_app/utils/toast_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -30,12 +32,14 @@ class _AddEventState extends State<AddEvent> {
   TextEditingController descriptionController = TextEditingController();
   String selectImage = '';
   late EventListProvider eventProvider;
+  late var userProvider;
 
   @override
   Widget build(BuildContext context) {
     var sizeHeight = MediaQuery.of(context).size.height;
     var sizeWidth = MediaQuery.of(context).size.width;
     var theme = Provider.of<AppProviderTheme>(context);
+    userProvider = Provider.of<UserProvider>(context);
     eventProvider = Provider.of<EventListProvider>(context);
     return Scaffold(
       appBar: AppBar(
@@ -276,6 +280,7 @@ class _AddEventState extends State<AddEvent> {
       initialTime: TimeOfDay.now(),
     );
     selectTime = choose;
+
     setState(() {});
   }
 
@@ -302,16 +307,55 @@ class _AddEventState extends State<AddEvent> {
         description: descriptionController.text,
         eventImage: selectImage,
         eventDateTime: selectDate!,
-        eventTime: selectTime!.format(context),
+        eventTime: formatTimeLocalized(selectTime, context),
       );
-      FireBaseUtils.addEventToFireStore(event).timeout(
+
+      FireBaseUtils.addEventToFireStore(event, userProvider.user.id).then((
+        value,
+      ) {
+        //online
+        ToastUtils.showToastMsg(
+          msg: "create_event.event_added_successfully".tr(),
+          backgroundColor: AppColors.primaryLight,
+          textColor: AppColors.whiteColor,
+        );
+        eventProvider.selectedIndex == 0
+            ? eventProvider.getAllEvent(userProvider.user.id)
+            : eventProvider.getFilterEvent(userProvider.user.id);
+        Navigator.pop(context);
+      });
+      /*
+      ofline firebase fireStore
+      .timeout(
         Duration(seconds: 1),
         onTimeout: () {
-          print("Event add successfully");
-          eventProvider.getAllEvent();
+          ToastUtils.showToastMsg(
+            msg: "create_event.event_added_successfully".tr(),
+            backgroundColor: AppColors.primaryLight,
+            textColor: AppColors.whiteColor,
+          );
+          eventProvider.selectedIndex == 0
+              ? eventProvider.getAllEvent()
+              : eventProvider.getFilterEvent();
           Navigator.pop(context);
         },
-      );
+      );*/
     }
+  }
+
+  String formatTimeLocalized(TimeOfDay? time, BuildContext context) {
+    if (time == null) {
+      return "";
+    }
+    final now = DateTime.now();
+    final dateTime = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      time.hour,
+      time.minute,
+    );
+    final locale = context.locale.languageCode;
+    return DateFormat('hh:mm a', locale).format(dateTime);
   }
 }
